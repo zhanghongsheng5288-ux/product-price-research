@@ -1,0 +1,6 @@
+interface:
+  display_name: "产品价格调研"
+  short_description: "核验同规格公开价格，筛选厂家报价优势"
+  default_prompt: "用 $product-price-research 查阿里国际站、中国制造网和1688，可直接比的先报差价，其余给待询价名单和标价明细。"
+policy:
+  allow_implicit_invocation: true
