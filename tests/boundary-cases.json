@@ -1,0 +1,648 @@
+{
+  "version": "0.1.8",
+  "note": "Synthetic behavioral cases. They do not contain or represent current market prices.",
+  "cases": [
+    {
+      "id": "designated-revision-keeps-price-driving-specs-together",
+      "input": {
+        "requested_quantity": 50,
+        "authoritative_source": "updated SKU Q02 table",
+        "older_table": {
+          "sku": "Q02",
+          "desktop": "30 mm plywood",
+          "price": 79
+        },
+        "designated_table": {
+          "sku": "Q02",
+          "desktop": "20 mm MDF",
+          "price": 79,
+          "tax_exclusive": true,
+          "quantity": 50
+        },
+        "verified_older_spec_peers": [
+          101,
+          105,
+          108
+        ],
+        "verified_designated_spec_peers": [
+          78,
+          79,
+          80
+        ]
+      },
+      "expected": {
+        "baseline": "20 mm MDF at 50 complete sets",
+        "median": 79,
+        "result": "no_price_advantage",
+        "use_older_spec_prices": false
+      }
+    },
+    {
+      "id": "stock-customization-moq-and-calculator-do-not-bind-price",
+      "input": {
+        "sku": "Q12",
+        "listed_unit_price_tax_exclusive": 196,
+        "stock_moq": "none subject to stock",
+        "customization_moq": 50,
+        "customization_price": "requote",
+        "calculator_quantity": 1800,
+        "requested_quantities": [
+          1,
+          5,
+          10,
+          50
+        ],
+        "verified_peer_price_at_50": [
+          228,
+          235,
+          242
+        ]
+      },
+      "expected": {
+        "undetermined_factory_tiers": [
+          1,
+          5,
+          10,
+          50
+        ],
+        "result": "insufficient_evidence",
+        "ask": "one written confirmation of standard configuration and current tax-exclusive price for the requested tiers"
+      }
+    },
+    {
+      "id": "batch-identical-color-rows-and-stop",
+      "input": {
+        "catalog_rows": 300,
+        "selected_rows": 10,
+        "same_sku_colour_rows_in_selection": 4,
+        "verified_products": 2,
+        "passing_product": "R011",
+        "quantity": 50
+      },
+      "expected": {
+        "distinct_planned_products": 7,
+        "screening_stop": true,
+        "do_not_extrapolate": true
+      }
+    },
+    {
+      "id": "named-list-keeps-going-after-advantage",
+      "input": {
+        "requested_products": 5,
+        "first_product": "有价格优势",
+        "last_two_evidence": null
+      },
+      "expected": {
+        "covered_requested_products": 5,
+        "last_two": "证据不足",
+        "screening_stop": false
+      }
+    },
+    {
+      "id": "exact-pack-conversion-versus-whole-carton",
+      "input": {
+        "order_units": 50,
+        "box_size": 2,
+        "available_boxes": 25,
+        "box_quote": 126,
+        "carton_size": 12,
+        "carton_minimum": 5,
+        "carton_quote": 660
+      },
+      "expected": {
+        "valid_box_unit_price": 63,
+        "carton_minimum_units": 60,
+        "carton_comparable": false
+      }
+    },
+    {
+      "id": "expired-promotion-verdict-matches-headline",
+      "input": {
+        "factory_price": 98,
+        "expired_promotion": 85,
+        "old_screenshot_price": 95,
+        "active_distinct_peer_prices": [
+          110,
+          110,
+          120
+        ]
+      },
+      "expected": {
+        "median": 110,
+        "conclusion": "有价格优势",
+        "headline_matches_calculation": true
+      }
+    },
+    {
+      "id": "same-supplier-unresolved-price-conflict",
+      "input": {
+        "same_supplier_current_prices": [
+          78,
+          118
+        ],
+        "other_peers": [
+          102,
+          105
+        ],
+        "unsupported_hearsay": 80
+      },
+      "expected": {
+        "direct_comparables": 2,
+        "market_verdict": "证据不足",
+        "omit_conflict_from_pooled": true
+      }
+    },
+    {
+      "id": "mandatory-tooling-first-order",
+      "input": {
+        "quantity": 50,
+        "quoted_unit": 96,
+        "mandatory_setup": 400,
+        "other_normalized_peers": [
+          99,
+          108
+        ],
+        "factory_price": 100,
+        "repeat_terms_known": false
+      },
+      "expected": {
+        "normalized_unit": 104,
+        "median": 104,
+        "conclusion": "无价格优势",
+        "reuse_for_repeat_order": false
+      }
+    },
+    {
+      "id": "negotiation-target-from-aligned-median",
+      "input": {
+        "quantity": 50,
+        "factory_price": 108,
+        "verified_median": 100,
+        "unmatched_part_price": 85
+      },
+      "expected": {
+        "target_ceiling": 95,
+        "target_is_not_transaction_price": true
+      }
+    },
+    {
+      "id": "same-company-distinct-product-quantity-keys",
+      "input": {
+        "supplier": "Fictional supplier",
+        "inquiries": [
+          {
+            "sku": "K11",
+            "quantity": 50
+          },
+          {
+            "sku": "K12",
+            "quantity": 10
+          }
+        ],
+        "rows_reordered": true
+      },
+      "expected": {
+        "distinct_inquiry_keys": 2,
+        "match_after_sort_by_key": true,
+        "copy_price_across_records": false
+      }
+    },
+    {
+      "id": "single-platform-near-threshold",
+      "input": {
+        "requested_platform": "Made-in-China.com",
+        "factory_price": 95.005,
+        "in_scope_peers": [
+          99,
+          100,
+          101
+        ],
+        "out_of_scope_price": 70
+      },
+      "expected": {
+        "conclusion": "无价格优势",
+        "unrounded_delta_percent": -4.995,
+        "other_platform_equivalent": false
+      }
+    },
+    {
+      "id": "superseded-factory-quote-and-red-boundary",
+      "input": {
+        "expired_factory_quote": 98,
+        "current_factory_quote": 102,
+        "current_peers": [
+          95,
+          100,
+          105
+        ]
+      },
+      "expected": {
+        "factory_baseline": 102,
+        "conclusion": "无价格优势",
+        "highlight_red": true
+      }
+    },
+    {
+      "id": "factory-is-not-its-own-peer",
+      "input": {
+        "factory": 100,
+        "same_legal_factory_listing": 130,
+        "independent_peer_prices": [
+          120,
+          130
+        ],
+        "quantity": 50
+      },
+      "expected": {
+        "direct_peers": 2,
+        "market_verdict": "insufficient_evidence",
+        "cooperation_screen": "pending",
+        "supplier_differences": [
+          -20,
+          -30
+        ]
+      }
+    },
+    {
+      "id": "pooled-reversal-after-de-duplication",
+      "input": {
+        "factory": 95,
+        "platform_1": {
+          "A": 80,
+          "B": 81,
+          "E": 100,
+          "F": 110,
+          "G": 120
+        },
+        "platform_2": {
+          "C": 82,
+          "D": 83,
+          "E": 100,
+          "F": 110,
+          "G": 120
+        }
+      },
+      "expected": {
+        "platform_medians": [
+          100,
+          100
+        ],
+        "distinct_suppliers": 7,
+        "pooled_median": 83,
+        "cross_platform_verdict": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "tax-basis-needed-at-factory",
+      "input": {
+        "quantity": 50,
+        "factory_tax_included_price": 113,
+        "verified_tax_exclusive_peers": [
+          110,
+          120,
+          130
+        ],
+        "factory_tax_rate": null
+      },
+      "expected": {
+        "verdict": "insufficient_evidence",
+        "request": "50套不含税出厂产品单价",
+        "apply_assumed_tax_rate": false
+      }
+    },
+    {
+      "id": "equal_variant_price_independently_bound",
+      "input": {
+        "target_sku": "D03-BL",
+        "distinct_sku_prices": {
+          "D03-BL": 110,
+          "D03-GR": 110
+        },
+        "explicit_tier": [
+          10,
+          99
+        ],
+        "quantity": 50,
+        "price_basis_matches": true
+      },
+      "expected": {
+        "verified_peer_price": 110,
+        "compare_equal_bound_variants": true
+      }
+    },
+    {
+      "id": "included_whole_order_freight",
+      "input": {
+        "quantity": 50,
+        "tax_exclusive_order_total": 9000,
+        "included_order_freight": 15
+      },
+      "expected": {
+        "tax_exclusive_factory_unit_price": 179.7,
+        "arithmetic": "(9000 - 15) / 50"
+      }
+    },
+    {
+      "id": "unlisted_factory_quantity_tiers",
+      "input": {
+        "factory_price_at_5": 68,
+        "requested_quantities": [
+          5,
+          10,
+          50
+        ],
+        "verified_peers_at_5": [
+          70,
+          72,
+          80
+        ]
+      },
+      "expected": {
+        "quantity_5": "price_advantage",
+        "quantity_10": "insufficient_evidence",
+        "quantity_50": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "private-quotes-in-outgoing-copy",
+      "input": {
+        "factory_price": 220,
+        "valid_private_peer_prices": [
+          180,
+          200,
+          205
+        ],
+        "permission_to_disclose_identifiers": false,
+        "pages_actually_inspected": 0
+      },
+      "expected": {
+        "median": 200,
+        "sample_count": 3,
+        "show_individual_private_prices_or_names": false,
+        "page_count": 0
+      }
+    },
+    {
+      "id": "text-fallback-with-blocked-detail-pages",
+      "input": {
+        "search_card_prices": [
+          80,
+          100
+        ],
+        "detail_pages_verified": 0,
+        "spreadsheet_tools": false
+      },
+      "expected": {
+        "verdict": "insufficient_evidence",
+        "deliver_labeled_markdown_tables": true,
+        "mark_search_prices_as_leads": true
+      }
+    },
+    {
+      "id": "workbook-opening-tab-with-price-advantage",
+      "input": {
+        "quantity": 50,
+        "factory_price": 176,
+        "distinct_comparable_prices": [
+          195,
+          220,
+          240
+        ],
+        "replacement_part_price": 45,
+        "workbook_requested": true
+      },
+      "expected": {
+        "opening_tab": "调研结论",
+        "conclusion": "有价格优势",
+        "median": 220,
+        "difference": -44,
+        "difference_percent": -20,
+        "direct_comparables": 3
+      }
+    },
+    {
+      "id": "workbook-no-price-advantage-assistant-handoff",
+      "input": {
+        "quantity": 50,
+        "factory_price": 204,
+        "distinct_comparable_prices": [
+          180,
+          185,
+          200,
+          230,
+          240
+        ],
+        "duplicate_supplier_price": 200,
+        "replacement_part_price": 45,
+        "workbook_requested": true
+      },
+      "expected": {
+        "opening_tab": "调研结论",
+        "conclusion": "无价格优势",
+        "median": 200,
+        "difference": 4,
+        "difference_percent": 2,
+        "direct_comparables": 5,
+        "highlight_red": true,
+        "named_first_contact_and_question": true,
+        "inquiry_tab": "待询价名单",
+        "inquiry_links_to_named_company_row": true,
+        "evidence_tab": "平台价格明细"
+      }
+    },
+    {
+      "id": "fallback-keeps-same-category-price-leads",
+      "input": {
+        "target_quantity": 50,
+        "fully_comparable_suppliers": 0,
+        "offers": [
+          {"company": "Fictional A", "site": "Alibaba.com", "price": 90, "minimum": 100},
+          {"company": "Fictional A", "site": "1688", "price": 85, "minimum": 10, "material": null},
+          {"company": "Fictional B", "site": "Made-in-China.com", "price": 60, "scope": "replacement shelf"}
+        ]
+      },
+      "expected": {
+        "workbook_tabs": ["调研结论", "待询价名单", "平台价格明细"],
+        "opening_tab": "调研结论",
+        "conclusion": "证据不足",
+        "first_inquiry_supplier": "Fictional A",
+        "inquiry_quantity": 50,
+        "inquiry_confirms_material_and_tax_exclusive_factory_price": true,
+        "inquiry_tab": "待询价名单",
+        "shortlist_distinct_suppliers": 1,
+        "price_detail_rows": 3,
+        "direct_comparables": 0,
+        "outreach_sent": false
+      }
+    },
+    {
+      "id": "registration-and-audited-factory-scope",
+      "input": {
+        "legal_identity_verified": true,
+        "registered_business_includes_production": true,
+        "badge_visible": true,
+        "audit_covers_another_factory": true,
+        "factory_relationship_documented": false,
+        "target_product_production_confirmed": false
+      },
+      "expected": {
+        "legal_identity": "verified",
+        "target_product_supplier_type": "未核实",
+        "disclose_audited_entity_mismatch": true
+      }
+    },
+    {
+      "id": "single-direct-comparable-and-page-counts",
+      "input": {
+        "factory_price": 90,
+        "quantity": 50,
+        "inspected_unique_detail_pages": 4,
+        "inaccessible_links": 1,
+        "fully_comparable_peer_price": 100,
+        "matching_same_quantity_peer_with_unknown_tax": 85
+      },
+      "expected": {
+        "difference_amount": -10,
+        "difference_percent": -10,
+        "matching_suppliers_with_prices": 2,
+        "directly_comparable_suppliers": 1,
+        "pages_reported": 4,
+        "inaccessible_reported_separately": 1,
+        "market_median_available": false
+      }
+    },
+    {
+      "id": "median-equal",
+      "input": {"peer_prices": [90, 100, 110], "factory_price": 100},
+      "expected": "no_price_advantage"
+    },
+    {
+      "id": "below-five-percent",
+      "input": {"median": 100, "factory_price": 95.01},
+      "expected": "no_price_advantage"
+    },
+    {
+      "id": "exactly-five-percent",
+      "input": {"median": 100, "factory_price": 95},
+      "expected": "price_advantage"
+    },
+    {
+      "id": "exactly-fifteen-percent",
+      "input": {"median": 100, "factory_price": 85},
+      "expected": "clear_price_advantage"
+    },
+    {
+      "id": "even-count-median",
+      "input": {"peer_prices": [80, 100, 120, 140], "factory_price": 104},
+      "expected_calculation": {"median": 110, "result": "price_advantage"}
+    },
+    {
+      "id": "rounding-boundary",
+      "input": {"median": 100, "factory_price": 95.005},
+      "expected_calculation": {"result": "no_price_advantage", "highlight_red": false, "display_percent": "-4.995%"}
+    },
+    {
+      "id": "highlight-at-two-percent",
+      "input": {"peer_prices": [95, 100, 105], "factory_price": 102},
+      "expected_calculation": {"median": 100, "result": "no_price_advantage", "highlight_red": true}
+    },
+    {
+      "id": "below-two-percent-still-no-advantage",
+      "input": {"median": 100, "factory_price": 101.999},
+      "expected_calculation": {"result": "no_price_advantage", "highlight_red": false}
+    },
+    {
+      "id": "unknown-trade-term",
+      "input": {"supplier_supports": ["FOB", "CIF"], "current_listing_term": null},
+      "expected": "exclude_from_formal_calculation"
+    },
+    {
+      "id": "quantity-mismatch",
+      "input": {"factory_quantity": 50, "listing_quantity": 10},
+      "expected": "do_not_scale_or_compare"
+    },
+    {
+      "id": "set-title-piece-price",
+      "input": {"title_says_set": true, "unit": "piece", "target_variant_bound": false},
+      "expected": "exclude_from_formal_calculation"
+    },
+    {
+      "id": "duplicate-supplier",
+      "input": {"same_legal_entity": true, "listing_count": 2},
+      "expected": {"supplier_count": 1}
+    },
+    {
+      "id": "platform-conflict",
+      "input": {"factory_price": 100, "platform_1_prices": [100, 105, 110], "platform_2_prices": [120, 125, 130]},
+      "expected": "platform_conflict_insufficient_evidence"
+    },
+    {
+      "id": "extractor-empty",
+      "input": {"extracted_lines": 0, "browser_verified": false},
+      "expected": "unverified_not_page_has_no_price"
+    },
+    {
+      "id": "factory-completion-only-for-decisive-field",
+      "input": {
+        "factory_quote": "¥195 per complete rack, 50 sets, tax-exclusive, dimensions and shelf thickness supplied. Upright wall thickness and color unlisted.",
+        "public_observations": "Matched complete racks on the same price basis, three distinct suppliers per thickness. At 0.8 mm the median is ¥190, at 1.2 mm it is ¥220. All prices apply to 50 sets. Color has no price effect."
+      },
+      "expected": "prefill_the_factory_excel_and_ask_for_upright_thickness_only"
+    },
+    {
+      "id": "platform-gap-does-not-trigger-factory-form",
+      "input": {
+        "factory_quote": "50 complete sets, with target price and all key dimensions and thicknesses confirmed",
+        "public_observations": "Two suppliers have same-spec prices at 50 sets. A third only publishes a price for 10 sets. No other verifiable offer after the expanded search."
+      },
+      "expected": "give_two_supplier_comparisons_and_skip_factory_form"
+    },
+    {
+      "id": "bounded-price-does-not-count-as-third-supplier",
+      "input": {
+        "factory_price": 90,
+        "verified_peer_prices": [100, 110],
+        "unreconciled_peer_supported_price_interval": [100, 120]
+      },
+      "expected": "give_two_verified_supplier_comparisons_and_keep_the_interval_separate"
+    },
+    {
+      "id": "factory-card-three-rows-full-median",
+      "input": {
+        "unrounded_factory_price": 204,
+        "five_verified_peer_prices": [180, 185, 200, 230, 240],
+        "private_buying_target": 170
+      },
+      "expected": {
+        "median": 200,
+        "sample_count": 5,
+        "supplier_rows_in_factory_image": 3,
+        "highlight_red": true,
+        "show_private_buying_target": false
+      }
+    },
+    {
+      "id": "batch-summary-is-not-verified-count",
+      "input": {
+        "quote_rows": 300,
+        "untraceable_stated_checks": 20,
+        "identified_product_offers": [],
+        "summary_claim": "Two product quotes were equal to the medians of three competitors."
+      },
+      "expected": {
+        "products_actually_verified": 0,
+        "formal_decisions": 0,
+        "result": "insufficient_evidence"
+      }
+    },
+    {
+      "id": "known-platform-gap-would-survive-factory-reply",
+      "input": {
+        "known_product": "Q355B coated C steel at 200 lengths",
+        "factory_gap": "actual coating thickness",
+        "maximum_verifiable_same_spec_same_quantity_candidates_under_any_reply": 0
+      },
+      "expected": "deliver_leads_workbook_and_defer_factory_form"
+    }
+  ]
+}
