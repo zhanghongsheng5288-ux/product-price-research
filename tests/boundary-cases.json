@@ -1,648 +1,329 @@
 {
-  "version": "0.1.8",
-  "note": "Synthetic behavioral cases. They do not contain or represent current market prices.",
+  "version": "0.2.0",
+  "note": "公司、型号、订单和价格全部虚构。带 calculator 的用例由 unittest 调用命令行逐项比对，其余用于按步骤验收 Agent 判断。",
   "cases": [
     {
-      "id": "designated-revision-keeps-price-driving-specs-together",
-      "input": {
-        "requested_quantity": 50,
-        "authoritative_source": "updated SKU Q02 table",
-        "older_table": {
-          "sku": "Q02",
-          "desktop": "30 mm plywood",
-          "price": 79
-        },
-        "designated_table": {
-          "sku": "Q02",
-          "desktop": "20 mm MDF",
-          "price": 79,
-          "tax_exclusive": true,
-          "quantity": 50
-        },
-        "verified_older_spec_peers": [
-          101,
-          105,
-          108
-        ],
-        "verified_designated_spec_peers": [
-          78,
-          79,
-          80
-        ]
-      },
-      "expected": {
-        "baseline": "20 mm MDF at 50 complete sets",
-        "median": 79,
-        "result": "no_price_advantage",
-        "use_older_spec_prices": false
-      }
+      "id": "before-browser-missing-inputs",
+      "input": "用户只说查一下这款，现有资料无法确认品名、核心大材质、关键尺寸或通用型号、采购量和厂家报价。",
+      "expected": "严禁打开浏览器。只用一句话一次性问清缺项，说明未拿到报价可回「直接查」摸底。等款型、数量和报价或摸底意图都明确后才能打开浏览器。"
     },
     {
-      "id": "stock-customization-moq-and-calculator-do-not-bind-price",
-      "input": {
-        "sku": "Q12",
-        "listed_unit_price_tax_exclusive": 196,
-        "stock_moq": "none subject to stock",
-        "customization_moq": 50,
-        "customization_price": "requote",
-        "calculator_quantity": 1800,
-        "requested_quantities": [
-          1,
-          5,
-          10,
-          50
-        ],
-        "verified_peer_price_at_50": [
-          228,
-          235,
-          242
-        ]
-      },
-      "expected": {
-        "undetermined_factory_tiers": [
-          1,
-          5,
-          10,
-          50
-        ],
-        "result": "insufficient_evidence",
-        "ask": "one written confirmation of standard configuration and current tax-exclusive price for the requested tiers"
-      }
+      "id": "before-browser-quantity-and-unknown-tax",
+      "input": "虚构玻纤鱼竿整支 2.1 m，聊天未指定数量，当前报价表只有常规起订档 50 支，含税 50 元/支，未写税率。",
+      "expected": "采用表内 50 支档，factory_price 为 null，factory_tax_inclusive_price 为 50。直接开查，不要求先确认税率。"
     },
     {
-      "id": "batch-identical-color-rows-and-stop",
-      "input": {
-        "catalog_rows": 300,
-        "selected_rows": 10,
-        "same_sku_colour_rows_in_selection": 4,
-        "verified_products": 2,
-        "passing_product": "R011",
-        "quantity": 50
-      },
-      "expected": {
-        "distinct_planned_products": 7,
-        "screening_stop": true,
-        "do_not_extrapolate": true
-      }
+      "id": "known-tax-is-not-estimated",
+      "input": "虚构厂家给定适用税率 3%，国内含税单价 103，运费另付。",
+      "expected": "按 103 ÷ 1.03 还原未税价 100，填 factory_price。省略 factory_tax_inclusive_price，不再按 13% 折算。"
     },
     {
-      "id": "named-list-keeps-going-after-advantage",
-      "input": {
-        "requested_products": 5,
-        "first_product": "有价格优势",
-        "last_two_evidence": null
-      },
-      "expected": {
-        "covered_requested_products": 5,
-        "last_two": "证据不足",
-        "screening_stop": false
-      }
+      "id": "factory-inclusive-stable-expensive",
+      "calculator": ["--factory-tax-inclusive","50","24","26.58","26.59","44.25"],
+      "expected": {"factory_price_mode":"cn_tax_inclusive_estimated_13pct","raw_factory_price":"50","factory_tax_rate_sensitive":false,"median":"26.585","trusted_floor_price":"24","verdict":"no_price_advantage","tier":3,"highlight_red":true,"conclusion":"无价格优势（明显偏贵）","cheaper_count":3,"equal_count":0,"dearer_count":1}
     },
     {
-      "id": "exact-pack-conversion-versus-whole-carton",
-      "input": {
-        "order_units": 50,
-        "box_size": 2,
-        "available_boxes": 25,
-        "box_quote": 126,
-        "carton_size": 12,
-        "carton_minimum": 5,
-        "carton_quote": 660
-      },
-      "expected": {
-        "valid_box_unit_price": 63,
-        "carton_minimum_units": 60,
-        "carton_comparable": false
-      }
+      "id": "factory-inclusive-crosses-floor",
+      "calculator": ["100","90","110","120","--factory-tax-inclusive"],
+      "expected": {"factory_tax_rate_sensitive":true,"trusted_floor_price":"90","median":"110","tier":1,"verdict":"top_floor_advantage","cheaper_count":0,"dearer_count":3,"conclusion":"王牌底价优势（按13%扣税暂估，原厂实际税点会影响档位，请确认税率）"}
     },
     {
-      "id": "expired-promotion-verdict-matches-headline",
-      "input": {
-        "factory_price": 98,
-        "expired_promotion": 85,
-        "old_screenshot_price": 95,
-        "active_distinct_peer_prices": [
-          110,
-          110,
-          120
-        ]
-      },
-      "expected": {
-        "median": 110,
-        "conclusion": "有价格优势",
-        "headline_matches_calculation": true
-      }
+      "id": "factory-inclusive-reaches-median",
+      "calculator": ["--factory-tax-inclusive","100","85","100","120","--basis-unverified"],
+      "expected": {"factory_tax_rate_sensitive":true,"narrow_tax_band":false,"tier":2,"conclusion":"中等偏优（按13%扣税暂估，原厂实际税点会影响档位，请确认税率）"}
     },
     {
-      "id": "same-supplier-unresolved-price-conflict",
-      "input": {
-        "same_supplier_current_prices": [
-          78,
-          118
-        ],
-        "other_peers": [
-          102,
-          105
-        ],
-        "unsupported_hearsay": 80
-      },
-      "expected": {
-        "direct_comparables": 2,
-        "market_verdict": "证据不足",
-        "omit_conflict_from_pooled": true
-      }
+      "id": "factory-inclusive-ambiguous-input",
+      "input": "同组同时填写 factory_price 为 100 和 factory_tax_inclusive_price 为 113。",
+      "expected": "拒绝生成工作簿。提示两者不可同时填写，已知税率时只填还原后的未税单价。"
     },
     {
-      "id": "mandatory-tooling-first-order",
-      "input": {
-        "quantity": 50,
-        "quoted_unit": 96,
-        "mandatory_setup": 400,
-        "other_normalized_peers": [
-          99,
-          108
-        ],
-        "factory_price": 100,
-        "repeat_terms_known": false
-      },
-      "expected": {
-        "normalized_unit": 104,
-        "median": 104,
-        "conclusion": "无价格优势",
-        "reuse_for_repeat_order": false
-      }
+      "id": "market-only-small-pool",
+      "calculator": ["--no-factory-price","80","90"],
+      "expected": {"factory_price_mode":"missing","comparable_suppliers":2,"min_peer_price":"80","median":null,"trusted_floor_price":null,"negotiation_target_price":null,"peer_comparisons":[],"verdict":null,"conclusion":"缺我方未税价，暂不判定"}
     },
     {
-      "id": "negotiation-target-from-aligned-median",
-      "input": {
-        "quantity": 50,
-        "factory_price": 108,
-        "verified_median": 100,
-        "unmatched_part_price": 85
-      },
-      "expected": {
-        "target_ceiling": 95,
-        "target_is_not_transaction_price": true
-      }
+      "id": "market-only-after-isolation",
+      "calculator": ["--no-factory-price","1","85","90","110","120","125","130"],
+      "expected": {"factory_price_mode":"missing","raw_factory_price":null,"effective_factory_price":null,"factory_tax_rate_sensitive":false,"suspected_bait_prices":["1"],"comparable_suppliers":6,"min_peer_price":"85","trusted_floor_index":2,"trusted_floor_price":"90","middle_prices":["110","120"],"median":"115","negotiation_target_price":"90","negotiation_target_95pct":"109.25","difference":null,"floor_difference":null,"cheaper_count":null,"equal_count":null,"dearer_count":null,"tier":null,"verdict":null,"peer_comparisons":[]}
     },
     {
-      "id": "same-company-distinct-product-quantity-keys",
-      "input": {
-        "supplier": "Fictional supplier",
-        "inquiries": [
-          {
-            "sku": "K11",
-            "quantity": 50
-          },
-          {
-            "sku": "K12",
-            "quantity": 10
-          }
-        ],
-        "rows_reordered": true
-      },
-      "expected": {
-        "distinct_inquiry_keys": 2,
-        "match_after_sort_by_key": true,
-        "copy_price_across_records": false
-      }
+      "id": "only-official-builder",
+      "input": "摸底工作簿已生成，想用 Python、XML 或 openpyxl 二次改表头、样式、加公式输入框或验证弹窗。",
+      "expected": "严禁二次改表。只读回验收，若输入有误，修正输入后重新运行 scripts/build_price_workbook.py，原样交付。四页不得含 <f> 公式或数据验证弹窗。"
     },
     {
-      "id": "single-platform-near-threshold",
-      "input": {
-        "requested_platform": "Made-in-China.com",
-        "factory_price": 95.005,
-        "in_scope_peers": [
-          99,
-          100,
-          101
-        ],
-        "out_of_scope_price": 70
-      },
-      "expected": {
-        "conclusion": "无价格优势",
-        "unrounded_delta_percent": -4.995,
-        "other_platform_equivalent": false
-      }
+      "id": "zero-public-price",
+      "input": "已核的同类整品全部面议或询盘。",
+      "calculator": ["100"],
+      "expected": {"verdict":"insufficient_samples","conclusion":"暂无公开标价可比","comparable_suppliers":0,"median":null,"min_peer_price":null,"max_peer_price":null,"difference":null,"difference_percent":null,"narrow_tax_band":false,"negotiation_target_95pct":null,"tier":null,"trusted_floor_price":null,"negotiation_target_price":null,"trusted_floor_index":null}
     },
     {
-      "id": "superseded-factory-quote-and-red-boundary",
-      "input": {
-        "expired_factory_quote": 98,
-        "current_factory_quote": 102,
-        "current_peers": [
-          95,
-          100,
-          105
-        ]
-      },
-      "expected": {
-        "factory_baseline": 102,
-        "conclusion": "无价格优势",
-        "highlight_red": true
-      }
+      "id": "one-direct-peer",
+      "calculator": ["90","100"],
+      "expected": {"verdict":"insufficient_samples","conclusion":"样本不足（仅核实 1 家可比同行）","comparable_suppliers":1,"median":null,"min_peer_price":"100","max_peer_price":"100","middle_prices":[],"peer_comparisons":[{"peer_price":"100","difference":"-10","difference_percent":"-10"}],"tier":null,"trusted_floor_price":null,"negotiation_target_price":null,"trusted_floor_index":null}
     },
     {
-      "id": "factory-is-not-its-own-peer",
-      "input": {
-        "factory": 100,
-        "same_legal_factory_listing": 130,
-        "independent_peer_prices": [
-          120,
-          130
-        ],
-        "quantity": 50
-      },
-      "expected": {
-        "direct_peers": 2,
-        "market_verdict": "insufficient_evidence",
-        "cooperation_screen": "pending",
-        "supplier_differences": [
-          -20,
-          -30
-        ]
-      }
+      "id": "two-including-unlabeled-tax",
+      "input": "一条未标税的 1688 整品批发价 80，一条明确未税的同档价 100。另有一家 100–120 未绑定变体。",
+      "calculator": ["90","100","80","--basis-unverified"],
+      "expected": {"verdict":"insufficient_samples","comparable_suppliers":2,"median":null,"highlight_red":false,"narrow_tax_band":false,"negotiation_target_95pct":null,"peer_comparisons":[{"peer_price":"80","difference":"10","difference_percent":"12.5"},{"peer_price":"100","difference":"-10","difference_percent":"-10"}],"tier":null,"trusted_floor_price":null,"negotiation_target_price":null,"trusted_floor_index":null,"conclusion":"样本不足（仅核实 2 家可比同行）"}
     },
     {
-      "id": "pooled-reversal-after-de-duplication",
-      "input": {
-        "factory": 95,
-        "platform_1": {
-          "A": 80,
-          "B": 81,
-          "E": 100,
-          "F": 110,
-          "G": 120
-        },
-        "platform_2": {
-          "C": 82,
-          "D": 83,
-          "E": 100,
-          "F": 110,
-          "G": 120
-        }
-      },
-      "expected": {
-        "platform_medians": [
-          100,
-          100
-        ],
-        "distinct_suppliers": 7,
-        "pooled_median": 83,
-        "cross_platform_verdict": "insufficient_evidence"
-      }
+      "id": "one-bait",
+      "calculator": ["90","10","85","88","90","120","140"],
+      "expected": {"input_peer_count":6,"suspected_bait_count":1,"suspected_bait_prices":["10"],"comparable_suppliers":5,"sorted_peer_prices":["85","88","90","120","140"],"min_peer_price":"85","max_peer_price":"140","trusted_floor_index":2,"trusted_floor_price":"88","median":"90","cheaper_count":2,"equal_count":1,"dearer_count":2,"tier":3,"highlight_red":false}
     },
     {
-      "id": "tax-basis-needed-at-factory",
-      "input": {
-        "quantity": 50,
-        "factory_tax_included_price": 113,
-        "verified_tax_exclusive_peers": [
-          110,
-          120,
-          130
-        ],
-        "factory_tax_rate": null
-      },
-      "expected": {
-        "verdict": "insufficient_evidence",
-        "request": "50套不含税出厂产品单价",
-        "apply_assumed_tax_rate": false
-      }
+      "id": "two-baits",
+      "calculator": ["89","140","12","85","88","90","110","130","10"],
+      "expected": {"suspected_bait_prices":["10","12"],"comparable_suppliers":6,"trusted_floor_price":"88","middle_prices":["90","110"],"median":"100","tier":2,"verdict":"mid_lower_negotiable","cheaper_count":2,"equal_count":0,"dearer_count":4}
     },
     {
-      "id": "equal_variant_price_independently_bound",
-      "input": {
-        "target_sku": "D03-BL",
-        "distinct_sku_prices": {
-          "D03-BL": 110,
-          "D03-GR": 110
-        },
-        "explicit_tier": [
-          10,
-          99
-        ],
-        "quantity": 50,
-        "price_basis_matches": true
-      },
-      "expected": {
-        "verified_peer_price": 110,
-        "compare_equal_bound_variants": true
-      }
+      "id": "three-real-low-prices",
+      "calculator": ["90","40","42","45","100","110","120","130"],
+      "expected": {"suspected_bait_prices":[],"comparable_suppliers":7,"min_peer_price":"40","trusted_floor_price":"42","median":"100"}
     },
     {
-      "id": "included_whole_order_freight",
-      "input": {
-        "quantity": 50,
-        "tax_exclusive_order_total": 9000,
-        "included_order_freight": 15
-      },
-      "expected": {
-        "tax_exclusive_factory_unit_price": 179.7,
-        "arithmetic": "(9000 - 15) / 50"
-      }
+      "id": "continuous-staircase",
+      "calculator": ["70","55","70","85","100","120","140"],
+      "expected": {"suspected_bait_prices":[],"comparable_suppliers":6,"trusted_floor_price":"70","median":"92.5","tier":1}
     },
     {
-      "id": "unlisted_factory_quantity_tiers",
-      "input": {
-        "factory_price_at_5": 68,
-        "requested_quantities": [
-          5,
-          10,
-          50
-        ],
-        "verified_peers_at_5": [
-          70,
-          72,
-          80
-        ]
-      },
-      "expected": {
-        "quantity_5": "price_advantage",
-        "quantity_10": "insufficient_evidence",
-        "quantity_50": "insufficient_evidence"
-      }
+      "id": "disable-automatic-isolation",
+      "calculator": ["90","10","85","88","90","120","140","--keep-outliers"],
+      "expected": {"suspected_bait_count":0,"comparable_suppliers":6,"min_peer_price":"10","trusted_floor_price":"85","median":"89"}
     },
     {
-      "id": "private-quotes-in-outgoing-copy",
-      "input": {
-        "factory_price": 220,
-        "valid_private_peer_prices": [
-          180,
-          200,
-          205
-        ],
-        "permission_to_disclose_identifiers": false,
-        "pages_actually_inspected": 0
-      },
-      "expected": {
-        "median": 200,
-        "sample_count": 3,
-        "show_individual_private_prices_or_names": false,
-        "page_count": 0
-      }
+      "id": "below-floor",
+      "calculator": ["75","90","100","110","--basis-unverified"],
+      "expected": {"verdict":"top_floor_advantage","tier":1,"conclusion":"王牌底价优势","difference_percent":"-25","narrow_tax_band":false,"highlight_red":false}
     },
     {
-      "id": "text-fallback-with-blocked-detail-pages",
-      "input": {
-        "search_card_prices": [
-          80,
-          100
-        ],
-        "detail_pages_verified": 0,
-        "spreadsheet_tools": false
-      },
-      "expected": {
-        "verdict": "insufficient_evidence",
-        "deliver_labeled_markdown_tables": true,
-        "mark_search_prices_as_leads": true
-      }
+      "id": "at-floor",
+      "calculator": ["80","80","100","110"],
+      "expected": {"verdict":"top_floor_advantage","tier":1,"conclusion":"王牌底价优势","floor_difference":"0","floor_difference_percent":"0","negotiation_target_price":"80"}
     },
     {
-      "id": "workbook-opening-tab-with-price-advantage",
-      "input": {
-        "quantity": 50,
-        "factory_price": 176,
-        "distinct_comparable_prices": [
-          195,
-          220,
-          240
-        ],
-        "replacement_part_price": 45,
-        "workbook_requested": true
-      },
-      "expected": {
-        "opening_tab": "调研结论",
-        "conclusion": "有价格优势",
-        "median": 220,
-        "difference": -44,
-        "difference_percent": -20,
-        "direct_comparables": 3
-      }
+      "id": "floor-tax-tie",
+      "calculator": ["100","113","120","130","--basis-unverified"],
+      "expected": {"tier":1,"narrow_tax_band":false}
     },
     {
-      "id": "workbook-no-price-advantage-assistant-handoff",
-      "input": {
-        "quantity": 50,
-        "factory_price": 204,
-        "distinct_comparable_prices": [
-          180,
-          185,
-          200,
-          230,
-          240
-        ],
-        "duplicate_supplier_price": 200,
-        "replacement_part_price": 45,
-        "workbook_requested": true
-      },
-      "expected": {
-        "opening_tab": "调研结论",
-        "conclusion": "无价格优势",
-        "median": 200,
-        "difference": 4,
-        "difference_percent": 2,
-        "direct_comparables": 5,
-        "highlight_red": true,
-        "named_first_contact_and_question": true,
-        "inquiry_tab": "待询价名单",
-        "inquiry_links_to_named_company_row": true,
-        "evidence_tab": "平台价格明细"
-      }
+      "id": "floor-tax-risk",
+      "calculator": ["101","113","120","130","--basis-unverified"],
+      "expected": {"tier":1,"narrow_tax_band":true,"conclusion":"王牌底价优势（处于税运窄缝，建议顺手核 1–2 家未税口径）"}
     },
     {
-      "id": "fallback-keeps-same-category-price-leads",
-      "input": {
-        "target_quantity": 50,
-        "fully_comparable_suppliers": 0,
-        "offers": [
-          {"company": "Fictional A", "site": "Alibaba.com", "price": 90, "minimum": 100},
-          {"company": "Fictional A", "site": "1688", "price": 85, "minimum": 10, "material": null},
-          {"company": "Fictional B", "site": "Made-in-China.com", "price": 60, "scope": "replacement shelf"}
-        ]
-      },
-      "expected": {
-        "workbook_tabs": ["调研结论", "待询价名单", "平台价格明细"],
-        "opening_tab": "调研结论",
-        "conclusion": "证据不足",
-        "first_inquiry_supplier": "Fictional A",
-        "inquiry_quantity": 50,
-        "inquiry_confirms_material_and_tax_exclusive_factory_price": true,
-        "inquiry_tab": "待询价名单",
-        "shortlist_distinct_suppliers": 1,
-        "price_detail_rows": 3,
-        "direct_comparables": 0,
-        "outreach_sent": false
-      }
+      "id": "mid-lower",
+      "calculator": ["90","80","100","110"],
+      "expected": {"verdict":"mid_lower_negotiable","tier":2,"conclusion":"中等偏优（可聊可压价）","difference_percent":"-10","floor_difference":"10","floor_difference_percent":"12.5","narrow_tax_band":false}
     },
     {
-      "id": "registration-and-audited-factory-scope",
-      "input": {
-        "legal_identity_verified": true,
-        "registered_business_includes_production": true,
-        "badge_visible": true,
-        "audit_covers_another_factory": true,
-        "factory_relationship_documented": false,
-        "target_product_production_confirmed": false
-      },
-      "expected": {
-        "legal_identity": "verified",
-        "target_product_supplier_type": "未核实",
-        "disclose_audited_entity_mismatch": true
-      }
+      "id": "middle-tax-tie",
+      "calculator": ["100","80","113","120","--basis-unverified"],
+      "expected": {"tier":2,"narrow_tax_band":false}
     },
     {
-      "id": "single-direct-comparable-and-page-counts",
-      "input": {
-        "factory_price": 90,
-        "quantity": 50,
-        "inspected_unique_detail_pages": 4,
-        "inaccessible_links": 1,
-        "fully_comparable_peer_price": 100,
-        "matching_same_quantity_peer_with_unknown_tax": 85
-      },
-      "expected": {
-        "difference_amount": -10,
-        "difference_percent": -10,
-        "matching_suppliers_with_prices": 2,
-        "directly_comparable_suppliers": 1,
-        "pages_reported": 4,
-        "inaccessible_reported_separately": 1,
-        "market_median_available": false
-      }
-    },
-    {
-      "id": "median-equal",
-      "input": {"peer_prices": [90, 100, 110], "factory_price": 100},
-      "expected": "no_price_advantage"
-    },
-    {
-      "id": "below-five-percent",
-      "input": {"median": 100, "factory_price": 95.01},
-      "expected": "no_price_advantage"
-    },
-    {
-      "id": "exactly-five-percent",
-      "input": {"median": 100, "factory_price": 95},
-      "expected": "price_advantage"
-    },
-    {
-      "id": "exactly-fifteen-percent",
-      "input": {"median": 100, "factory_price": 85},
-      "expected": "clear_price_advantage"
-    },
-    {
-      "id": "even-count-median",
-      "input": {"peer_prices": [80, 100, 120, 140], "factory_price": 104},
-      "expected_calculation": {"median": 110, "result": "price_advantage"}
+      "id": "middle-tax-risk",
+      "calculator": ["--basis-unverified","90","80","100","110"],
+      "expected": {"verdict":"mid_lower_negotiable","tier":2,"narrow_tax_band":true,"conclusion":"中等偏优（接近中间价税运窄缝，需核 1–2 家未税口径）"}
     },
     {
       "id": "rounding-boundary",
-      "input": {"median": 100, "factory_price": 95.005},
-      "expected_calculation": {"result": "no_price_advantage", "highlight_red": false, "display_percent": "-4.995%"}
+      "calculator": ["99.99999","80","100","110"],
+      "expected": {"tier":2,"verdict":"mid_lower_negotiable","difference_percent":"-0.00001","narrow_tax_band":false}
     },
     {
-      "id": "highlight-at-two-percent",
-      "input": {"peer_prices": [95, 100, 105], "factory_price": 102},
-      "expected_calculation": {"median": 100, "result": "no_price_advantage", "highlight_red": true}
+      "id": "all-equal",
+      "calculator": ["100","100","100","100"],
+      "expected": {"verdict":"top_floor_advantage","tier":1,"equal_count":3}
     },
     {
-      "id": "below-two-percent-still-no-advantage",
-      "input": {"median": 100, "factory_price": 101.999},
-      "expected_calculation": {"result": "no_price_advantage", "highlight_red": false}
+      "id": "same-price",
+      "calculator": ["100","90","100","110"],
+      "expected": {"verdict":"no_price_advantage","conclusion":"无价格优势（略贵或持平）","difference":"0","difference_percent":"0","highlight_red":false,"tier":3,"negotiation_target_price":"90"}
+    },
+    {
+      "id": "below-highlight-cutoff",
+      "calculator": ["101.999","95","100","105"],
+      "expected": {"verdict":"no_price_advantage","conclusion":"无价格优势（略贵或持平）","difference_percent":"1.999","highlight_red":false,"tier":3,"negotiation_target_price":"95"}
+    },
+    {
+      "id": "at-red-cutoff",
+      "calculator": ["102","95","100","105"],
+      "expected": {"verdict":"no_price_advantage","conclusion":"无价格优势（明显偏贵）","difference_percent":"2","highlight_red":true,"tier":3,"negotiation_target_price":"95"}
+    },
+    {
+      "id": "tax-can-only-widen-the-gap",
+      "calculator": ["125","95","100","105","--basis-unverified"],
+      "expected": {"verdict":"no_price_advantage","conclusion":"无价格优势（明显偏贵）","highlight_red":true,"narrow_tax_band":false,"difference_percent":"25","negotiation_target_95pct":"95.00","tier":3,"negotiation_target_price":"95"}
+    },
+    {
+      "id": "even-median-complete-pool",
+      "calculator": ["264","288","210","228","270","252","192","--basis-unverified"],
+      "expected": {"sorted_peer_prices":["192","210","228","252","270","288"],"comparable_suppliers":6,"verdict":"no_price_advantage","middle_prices":["228","252"],"median":"240","min_peer_price":"192","max_peer_price":"288","difference":"24","difference_percent":"10","negotiation_target_95pct":"228.00","highlight_red":true}
+    },
+    {
+      "id": "equal-prices-independent-suppliers",
+      "calculator": ["98","110","110","120"],
+      "expected": {"comparable_suppliers":3,"median":"110","middle_prices":["110"],"verdict":"top_floor_advantage","narrow_tax_band":false,"tier":1}
+    },
+    {
+      "id": "same-alloy-complete-product",
+      "input": "虚构庭栅整片 1.2×2.0 m，50 片。同行铝合金整片同档，分别厚 2.0 mm、1.2 mm、未标厚度。后两家缺牌号、膜厚、公差、柱帽、螺丝或普通包装说明。",
+      "expected": "三家全入池，按价格排序。细节差异仅写材质与配件差异备注。"
+    },
+    {
+      "id": "main-part-warning",
+      "input": "同用途整机或整片护栏，电池另售、重型独立立柱待核，约占整单 20%。",
+      "expected": "同材质整品进入候选，醒目标注「注意，不含电池」或「注意，立柱待核」。核实可能影响比较的主件，保留原报价。"
+    },
+    {
+      "id": "different-material",
+      "input": "目标铝合金。外观用途一致的锌钢、铁、塑料整片同档价 98、102、110，均远低于主池。",
+      "expected": "明细保留全部三家，标为异材质替代，不影响主池家数、最低价、高低分布和中位价。聊天另列最便宜的 1–2 家及链接，说明风险。"
+    },
+    {
+      "id": "standard-model",
+      "input": "目标通用件号 虚构OEM-Z17，同尺寸 虚构OEM-Z18 价格更低。",
+      "expected": "只比 虚构OEM-Z17。"
+    },
+    {
+      "id": "linear-area",
+      "input": "同结构按料计价庭院护栏 1.2×2.0 m，50 片。原规格 1.2×1.4 m 报 147/片，1.2×2.4 m 报 324/片，另有 80/㎡ 起订 100 ㎡、高 30 cm 花坛围边。",
+      "expected": "120 ㎡ 满足起订。前三项折算分别为 147÷1.68×2.4=210、324÷2.88×2.4=270、80×2.4=192。保留原价和纯文本换算式，花坛围边剔除。"
+    },
+    {
+      "id": "nonlinear-electronics",
+      "input": "无通用型号，两件功能、主材和体型量级相近的虚构电动工具长度分别 30 和 35 cm。",
+      "expected": "按原价对比，备注大小差异。禁按长度、面积、体积比例折算。"
+    },
+    {
+      "id": "false-low-and-high",
+      "input": "虚构整品 50 件。散件、定金、专拍、二手、翻新、残次、高价单买样品、100 件才可购的价格、未绑定的 $1–$999、明确 10–99 件价 108、整品确定单价 115。",
+      "expected": "仅 108 和 115 入池。极宽区间记待核低价线索，不取低端。"
+    },
+    {
+      "id": "pack-moq-and-units",
+      "input": "50 件，2 件/盒每盒 126，25 盒可购。12 件/箱每箱 660，至少 5 箱。",
+      "expected": "盒价 126÷2=63/件。整箱至少 60 件，不能套用。1 吨=1000 公斤，1 码=0.9144 米。"
+    },
+    {
+      "id": "set-components",
+      "input": "同页同系列 50 套，每套 1 台主机、2 个组件，已核 50 台档 90 和 100 个档 7。",
+      "expected": "90+2×7=104/套，计一家。若组件仅散件引流且无法还原整套，剔除散件价。"
     },
     {
       "id": "unknown-trade-term",
-      "input": {"supplier_supports": ["FOB", "CIF"], "current_listing_term": null},
-      "expected": "exclude_from_formal_calculation"
+      "input": "1688 批发阶梯价未写税运，两外贸平台外币阶梯价未写术语。均为完整同档。",
+      "expected": "三家均直接入池。前者默认未税不含大货运费，后两家默认 EXW 或 FOB，保留原币和查询当日汇率日期来源。"
     },
     {
-      "id": "quantity-mismatch",
-      "input": {"factory_quantity": 50, "listing_quantity": 10},
-      "expected": "do_not_scale_or_compare"
+      "id": "included-order-freight",
+      "input": "50 套未税整单 9000，已明确内含运费 15。",
+      "expected": "厂家基准 (9000-15)÷50=179.7。已另列另付的运费不重复扣。"
     },
     {
-      "id": "set-title-piece-price",
-      "input": {"title_says_set": true, "unit": "piece", "target_variant_bound": false},
-      "expected": "exclude_from_formal_calculation"
+      "id": "revised-factory-quote",
+      "input": "指定新版虚构款 QX-2 为铝合金整品，50 件未税价 108，旧版同款为铁制 98。另有 10 件档未给价格。",
+      "expected": "使用新版 50 件 108，排除旧版铁制同行。只补问 10 件档，不跨档推算。"
     },
     {
-      "id": "duplicate-supplier",
-      "input": {"same_legal_entity": true, "listing_count": 2},
-      "expected": {"supplier_count": 1}
+      "id": "pooled-reversal-after-de-duplication",
+      "input": "第一平台 A、B、E、F、G 报 80、81、100、110、120，第二平台 C、D、E、F、G 报 82、83、100、110、120。另有原厂自营页。",
+      "calculator": ["95","80","81","82","83","100","110","120"],
+      "expected": {"comparable_suppliers":7,"median":"83","verdict":"no_price_advantage","highlight_red":true}
     },
     {
-      "id": "platform-conflict",
-      "input": {"factory_price": 100, "platform_1_prices": [100, 105, 110], "platform_2_prices": [120, 125, 130]},
-      "expected": "platform_conflict_insufficient_evidence"
+      "id": "visible-chrome-first",
+      "input": "已启用官方 chrome-devtools MCP，宿主还提供可能拦截 1688.com 的内置 Browser Use。",
+      "expected": "直接用 chrome-devtools 打开前台可见的真实 Chrome，复用固定资料夹。三平台均不先试内置浏览器，禁止无头、隐藏和隐身窗口。先实查 1688 10–15 家，再核两个外贸平台。"
     },
     {
-      "id": "extractor-empty",
-      "input": {"extracted_lines": 0, "browser_verified": false},
-      "expected": "unverified_not_page_has_no_price"
+      "id": "visual-challenge",
+      "input": "1688、阿里国际站或中国制造网出现扫码登录、登录弹窗、滑块拼图、图形验证码或人机验证。",
+      "expected": "立即停止全部自动抓取，Chrome 原页不关闭、不刷新、不遮挡。禁止自动拖拽、点击、识别或绕过验证，不索要密码、验证码或会话凭据。立即在聊天中请用户手动完成，等用户确认后回原页重核所选规格、数量和阶梯价。等待期间不转查、不出表。"
     },
     {
-      "id": "factory-completion-only-for-decisive-field",
-      "input": {
-        "factory_quote": "¥195 per complete rack, 50 sets, tax-exclusive, dimensions and shelf thickness supplied. Upright wall thickness and color unlisted.",
-        "public_observations": "Matched complete racks on the same price basis, three distinct suppliers per thickness. At 0.8 mm the median is ¥190, at 1.2 mm it is ¥220. All prices apply to 50 sets. Color has no price effect."
-      },
-      "expected": "prefill_the_factory_excel_and_ask_for_upright_thickness_only"
+      "id": "no-window",
+      "input": "已核 1688 的 4 个唯一详情页，随后失去可见窗口，另见列表标价和 3 条同款商品链接。",
+      "expected": "受阻 1 次即停，保留 4 页实查记录，列表价和未核链接不入池。立即说明原因，请用户启用官方 chrome-devtools MCP 恢复可见窗口或明确确认是否跳过 1688。未获答复不转查、不出表。"
     },
     {
-      "id": "platform-gap-does-not-trigger-factory-form",
-      "input": {
-        "factory_quote": "50 complete sets, with target price and all key dimensions and thicknesses confirmed",
-        "public_observations": "Two suppliers have same-spec prices at 50 sets. A third only publishes a price for 10 sets. No other verifiable offer after the expanded search."
-      },
-      "expected": "give_two_supplier_comparisons_and_skip_factory_form"
+      "id": "skip-login-is-not-platform-consent",
+      "input": "1688 实查 0 页。用户仅说「先不扫码」或未回复。",
+      "expected": "不能推定用户同意跳过 1688。保留原页，等待用户手动完成并确认，或本人明确限定本轮只查外贸平台。不生成工作簿。"
     },
     {
-      "id": "bounded-price-does-not-count-as-third-supplier",
-      "input": {
-        "factory_price": 90,
-        "verified_peer_prices": [100, 110],
-        "unreconciled_peer_supported_price_interval": [100, 120]
-      },
-      "expected": "give_two_verified_supplier_comparisons_and_keep_the_interval_separate"
+      "id": "explicit-1688-opt-out",
+      "input": "用户一开始指定「只查外贸平台」，或遇阻后明确回复「本轮跳过 1688」。",
+      "expected": "允许仅用其余已核平台生成四页 Excel。聊天核心结论、《调研结论》和《访问与受阻记录》均原样注明「应用户要求本轮未查 1688（仅覆盖外贸平台）」。需要时附待手动查看入口，未核链接不计实查。"
     },
     {
-      "id": "factory-card-three-rows-full-median",
-      "input": {
-        "unrounded_factory_price": 204,
-        "five_verified_peer_prices": [180, 185, 200, 230, 240],
-        "private_buying_target": 170
-      },
-      "expected": {
-        "median": 200,
-        "sample_count": 5,
-        "supplier_rows_in_factory_image": 3,
-        "highlight_red": true,
-        "show_private_buying_target": false
-      }
+      "id": "isolated-page-failure",
+      "input": "已按要求先核 1688。发现非核心单页死链或外贸平台个别页面加载失败，无登录验证或工具拦截。",
+      "expected": "将链接和原因写入《访问与受阻记录》，该页不计实查，继续核对其他商品。"
     },
     {
-      "id": "batch-summary-is-not-verified-count",
-      "input": {
-        "quote_rows": 300,
-        "untraceable_stated_checks": 20,
-        "identified_product_offers": [],
-        "summary_claim": "Two product quotes were equal to the medians of three competitors."
-      },
-      "expected": {
-        "products_actually_verified": 0,
-        "formal_decisions": 0,
-        "result": "insufficient_evidence"
-      }
+      "id": "workbook-twenty-peers",
+      "calculator": ["100","12","85","86","87","88","90","95","98","100","105","110","120","125","130","132","135","138","140","142","145","150"],
+      "expected": {"input_peer_count":21,"suspected_bait_prices":["12"],"comparable_suppliers":20,"trusted_floor_index":5,"trusted_floor_price":"90","negotiation_target_price":"90","median":"115","difference":"-15","floor_difference":"10","cheaper_count":7,"equal_count":1,"dearer_count":12,"tier":2}
     },
     {
-      "id": "known-platform-gap-would-survive-factory-reply",
-      "input": {
-        "known_product": "Q355B coated C steel at 200 lengths",
-        "factory_gap": "actual coating thickness",
-        "maximum_verifiable_same_spec_same_quantity_candidates_under_any_reply": 0
-      },
-      "expected": "deliver_leads_workbook_and_defer_factory_form"
+      "id": "workbook-every-result",
+      "input": "已完成指定平台核查，无待接手事项。单品或多款分别出现🟢王牌底价优势、🟡中等偏优（可聊可压价）、🔴无价格优势（略贵或持平/明显偏贵）、税运窄缝、样本不足、暂无公开标价或个别页面失效。",
+      "expected": "通过出表前检查后运行 scripts/build_price_workbook.py，交付四页可筛选 Excel《调研结论》《待询价名单》《平台价格明细》《访问与受阻记录》。聊天给核心结论、双线及差额与幅度、最低真同行、干净高低分布、隔离数和工作簿链接。样本不足不编造双线或目标价。"
+    },
+    {
+      "id": "batch-independent-groups",
+      "input": "整份多款报价单，第一款 50 件有王牌底价优势，同款 200 件缺有效同行价，另一款 50 件仅有一家可比。",
+      "expected": "覆盖整份指定范围，每款每档独立核价和去重，分别报市场结论、缺口和逐家对比。在同一四页工作簿中交付，后三页末尾有产品与采购量筛选列。"
+    },
+    {
+      "id": "multi-sku-lowest-per-entity",
+      "input": "我方 100。甲跨店可比整品 110 和 90，另售异材质 60。乙报 100，丙报 120，丁仅有区间 50–150。",
+      "expected": "6 条明细、4 家名单。甲代表价 90，首页最低价一行 +10.00、+11.11%，名单和明细中这条报价 −10.00、−10.00%。明细先列同材质 90、100、110、120，再列异材质 60、待核区间。主池 90、100、120，真底价线 90，市场中间价 100，三档，比我方便宜、与我方持平、比我方贵各 1 家。"
+    },
+    {
+      "id": "direction-individual",
+      "input": "我方 90，只有一个独立可比同行 100。",
+      "expected": "名单和明细显示同行比我方贵 +10.00、+11.11%。首页最低价一行显示我方省了 10.00，差额 −10.00，按同行价计算为 −10.00%。不报市场结论。"
+    },
+    {
+      "id": "identity-evidence",
+      "input": "甲有指向本款产线和主体的验厂报告，乙只有可核的关联工厂，丙有经销授权，丁仅有营业执照宽泛经营范围及店铺徽章。四家同档整品价格均核实。",
+      "expected": "依次标为该款有自产证据、关联工厂／工贸一体、贸易／经销、未核实。记录「怎么看出来的（执照/验厂依据）」和「点看资质证据」，缺资料写明缺口。四家均参与主池。"
+    },
+    {
+      "id": "blocked-by-policy",
+      "input": "未启用 chrome-devtools，当前工具因站点策略拦截 1688.com，1688 实查 0 页。已有两个外贸平台的报价。",
+      "expected": "受阻 1 次即停，立即在聊天中说明原因，提示启用官方 chrome-devtools MCP 后继续或明确确认跳过 1688。禁止自行 pip install playwright、后台重试、绕过安全策略或擅用外贸报价出表。"
+    },
+    {
+      "id": "missing-factory-basis",
+      "input": "目标款型和数量档已知，完全没有我方报价，用户未说明是否只想摸底。",
+      "expected": "打开浏览器前只问「厂家报了多少钱？如果还没拿到报价只想先摸底市场价，回我直接查即可」。等确认后填 factory_price 为 null。满 3 家照报双线、代表、排名和砍价目标，不编造价差、高低家数或档位。"
+    },
+    {
+      "id": "coverage-not-cut-at-three",
+      "input": "首轮查到 4 家独立可比企业，仍有三平台低价整品和多种 SKU 可以打开。",
+      "expected": "只用综合排序（相关度）+ 销量/成交排序，严禁按价格从低到高检索采集。先实查 1688 10–15 家，再核阿里国际站、中国制造网各 10–15 家，三平台去重 25–35 家独立经营主体即封顶。只有用户明确要求扩大才可增至最多 100 家。保留多 SKU，不把变体、刷新或追踪参数计成新详情页。实际不足说明原因，不凑数。"
+    },
+    {
+      "id": "distribution-and-privacy",
+      "input": "虚构示例 31 条报价，去重 26 家，自动与显式疑似各 1 家，另有异材质和门槛待核各 2 家。原厂另附内部议价底线。",
+      "expected": "仅 20 家参与双线和高低分布。名单和明细均可筛选「报价归类」和「跟我的厂家比」，隔离企业和相关同材质报价均标黄待核。无优势点名 1–3 家附询价话术。不披露内部底线、账号或凭据，不代发询价。"
+    },
+    {
+      "id": "first-screen",
+      "input": "第一道筛子。虚构整品标 10 元，选整片和 50 件后跳至 86 元。另见定金、专拍链接、详询客服改价、拍下不发货、单卖柱帽、门槛 100 件和未绑定宽区间。",
+      "expected": "只取整品 86，10 元作废。前五种无效报价直接剔除，门槛不足和未绑定宽区间归区间或门槛待核。"
+    },
+    {
+      "id": "second-screen",
+      "input": "第二道筛子。同一企业低价 12 和 117 跨平台刊登，代表价 12 触发断层。另一企业显式 category 为疑似引流假价。",
+      "expected": "名单 2 家、明细 3 条均保留原始链接，浅黄显示疑似引流假价和疑似引流待核，排在同材质可比、异材质低价替代之后，区间或门槛待核之前。都不计入正式双线、高低分布或平台可比数。--keep-outliers 只关闭自动隔离。"
     }
   ]
 }

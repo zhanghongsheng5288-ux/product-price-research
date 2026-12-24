@@ -1,60 +1,137 @@
-# Comparable Evidence and Anomaly Rules
+# 比价规则 v0.2.0
 
-Read this reference when a listing has multiple variants, a price range, inconsistent units, an unusually low price, or conflicting page fields.
+**打开浏览器前先做 3 项硬命门体检。** 逐款逐档确认查哪款货（品名、核心大材质、关键尺寸或通用型号）、买多少量（用户指定优先，未指定用报价表或整合表当前有效的对应数量档或常规起订档）、厂家报价或明确的无价摸底意图。缺任何一项严禁打开浏览器，用一句话一次性补问缺项，等用户补齐。完全没报价又没说明时只问「厂家报了多少钱？如果还没拿到报价只想先摸底市场价，回我直接查即可」。国内含税价未写税点可直接查。
 
-## Internal evidence levels
+体检通过后在详情页核整品与采购量，再从跨平台去重的同材质可比价中隔离疑似引流假价。对剩余企业同时看同行真底价线和市场中间价，另列全场最便宜的真同行。
 
-- **Strong comparable:** product identity, main price drivers, public quality tier, selected variant, quantity, sales scope and actual current product price align.
-- **Partial comparable:** the main product is similar but a missing field could change the result. Use it only to discover what must be clarified.
-- **Price lead:** search result price, unbound range, inaccessible page, conflicting page or unrelated variant. Do not use it in the median.
+只从综合排序（相关度）和销量/成交排序的前排抽样，严禁按价格从低到高检索。按[1688 必查及停手规则](price-leads-and-suppliers.md#查价顺序与遇阻处理)默认先实查 1688，再核对阿里国际站和中国制造网，各 10–15 家，三平台合计去重 25–35 家独立经营主体即封顶。仅用户明确要求扩大时最多查 100 家。多 SKU 照收，企业数与报价条数分开记。
 
-One strong comparable supports a supplier-specific price difference. A market median uses at least 3 different strong-comparable peers. Exclude the factory under review. Multiple listings by one legal supplier count once within a platform and once in a combined sample. Use company identity, website/domain, address and platform company profile when names differ. For conflicting prices from the same supplier, use the better-supported price for the exact configuration, tier and basis. If conflicting prices for the same order are equally supported and cannot be reconciled, keep both as evidence, seek the applicable quote and omit that supplier from the combined median. Keep platform-specific offers separate only when the source confirms they are available on their stated terms.
+## 第一道核价，在详情页确定可比商品
 
-## Variant and set binding
+1. **先看卖什么。** 有跨厂通用型号、OEM 号、标准件号时须一致。店铺自编货号不当成通用件号。无通用型号的商品按用途、核心大材质和体型量级判断，无固定 10% 偏差限制。庭院护栏 1.2×2.0 m 与 1.2×1.4 m、1.2×2.4 m 可以同台比较，30 cm 花坛围边不算。
+2. **再看标价能买到什么。** 在可视化详情页点选对应整品和目标数量，确认单件、整套、单位和价格档。选项切换后价格跳高，只用此时的真实整品价，不能沿用列表低价。多种变体同价可接受。目标数量在明确阶梯内，或整品为确定单价且可按目标量订货，即可用。价格表、商品页与用户指定版报价分别保留原始条件。
+3. **细节只做备注。** 同为铝合金，未写 6063-T5 仍入池。2.0 mm、1.2 mm、壁厚未标均入池。膜厚、工艺、公差、颜色、普通包装、小五金（螺丝、卡扣、柱帽）不阻碍排序或比价。电机、电池、重型独立立柱等主件可能占整单价值的 15%–20% 以上。整品报价缺少这类主件或未说明是否包含时也要纳入，写 **注意：不含电机**、**注意：电池待核** 或 **注意：立柱待核**。不臆造补件成本。
+4. **按证据分流。** 低价本身不构成剔除理由。逐条排查下表，能找到另一个有效的整品常规价就核对该价。
 
-Before comparing a set, combination product or multi-variant listing, answer: “What exactly does this price buy?”
+| 不能混入主池的项目 | 处理方式 |
+|---|---|
+| 定金、专拍链接、详询客服改价、拍下不发货、单卖零配件或局部、二手、翻新、残次、纯高价单买样品 | 直接剔除，保留已查页面和排除原因。整机与单卖电机、整片与单卖柱帽必须分清 |
+| 采购量够不到起订量（MOQ）或对应价档、无法绑定规格的极宽区间 | 归「区间或门槛待核」。不拿大单价或 $1–$999 的下限替代目标价 |
+| 核心大材质不符、品类用途不同、跨体型量级、通用型号不符 | 铝合金目标不能混入铁、锌钢、塑料。外观用途相同且异材质超低价的，必须在聊天给 1–2 条「异材质低价替代提醒」，在《平台价格明细》保留全部替代 SKU，不影响主池最低价、家数、高低分布或中位价 |
 
-- A title containing “set” does not prove that the listed price covers the complete set.
-- Select the target configuration and bind the price to its SKU and quantity tier. Different SKUs may legitimately have the same price if each is independently bound to the quote.
-- If `piece`, `set` or `unit` conflicts with the configuration, downgrade or exclude the sample.
-- If switching between single, double and complete-set options does not produce a traceable price, exclude it.
-- If a supplier's listing publishes fixed prices for every component in the same series, a complete set may be calculated by addition. Check that all component specifications align with the factory set and that the component quantities at the requested number of sets meet their respective MOQ and price tiers. Show every component price and the formula.
+搜索摘要、无法打开的链接、已过期促销、未绑定到任何变体的价格、仅有询盘按钮都没有可用的当前整品价。优惠须本次订单能享受。缺核心大材质依据时保留为待核线索，缺细分牌号无需补证。
 
-## Price-basis evidence
+## 可以怎样折算
 
-- Supplier-supported trade terms do not establish the current listing's trade term.
-- Unknown tax, freight, trade term or scope stays unknown. A documented split on the actual quote can establish the product-only price. Keep the raw amount, adjustment and result together.
-- A price with an unreconciled basis cannot enter the same median as aligned prices.
-- A separate sensitivity observation is allowed when evidence supplies both numeric bounds and the binary result is unchanged throughout the interval. Unreconciled prices still do not count as formal comparable suppliers.
-- Promotions may be used only when their validity, buyer eligibility, applicable quantity, product scope and actual price are verified. Record an expired or undated promotional amount separately from the current regular price.
-- Ordinary packaging differences matter only when their supported cost could change the binary result.
+每项同时展示原规格、原价、单位、目标量对应的档位、计算过程和同单位等效价。所有示意数字均为虚构。
 
-## Exclude or separate
+| 情形 | 允许的计算与界限 |
+|---|---|
+| 包装明确 | 箱、盒、打、包、副与单件按实际倍数换算。50 件可买 25 盒，每盒 2 件、126 元，则 126÷2=63 元/件。若 12 件/箱且至少 5 箱，50 件买不到，不用该档 |
+| 标准计量 | 1 吨=1000 公斤，1 码=0.9144 米。7500 元/吨折 7.5 元/公斤。先统一总采购量再选档 |
+| 同页同系列整套 | 各组件固定单价齐全，50 套需主机 50 台、模块 100 个，分别达到 90 元/台和 7 元/个档，则 90+2×7=104 元/套。不能跨商家拼低价 |
+| 按料线性计价 | 仅适用于成本主要随面积、长度、重量变化的同结构产品，如围栏护栏、板材管材、布料地毯、玻璃、标准纸箱。目标每片 1.2×2.0=2.4 ㎡，50 片共 120 ㎡。符合档位时，80 元/㎡×2.4=192 元/片。原片 1.2×1.4 m 报 147 元，147÷1.68×2.4=210 元/目标片。等高按延米报价时用目标长度，不重复乘面积 |
+| 机芯、电路、模具主导的成品 | 家电、数码电子、充电宝、电动工具、复杂玩具等严禁按长宽高、面积或体积比例推价。相近规格直接列原价并注明尺寸差别 |
 
-- accessories, samples, deposits, used, refurbished or defective goods;
-- price and quantity tier do not match;
-- variant switch does not bind to a price;
-- title, attributes, images and price conflict;
-- exact price is available only by inquiry;
-- different public quality tier or product scope;
-- current page cannot be inspected sufficiently.
+首单必须支付的开模、设置费已写明时，按实际订单量分摊并展示，例如 96+400÷50=104 元/件。后续订单另核。禁止线性外推数量折扣、跨规格拼价或把等效单价说成卖家已确认的定制报价。
 
-Investigate an unusually low price before using it. Do not accept or reject it merely because it is low.
+## 税运、贸易术语与币种
 
-## Calculation
+- **原厂**采用当次有效的同款同档未税出厂产品单价，填 `factory_price`。明确含整单运费的未税总额，先减已含运费再除以数量，如 (9000−15)÷50=179.70。另付费用不重复扣。明示税率 r 的含税产品单价 T 按 `T ÷ (1 + r)` 还原。
+- **国内原厂只报含税价，没写税率**。直接把 T 填入 `factory_tax_inclusive_price`，`factory_price` 填 `null`，无需先问税点。脚本在高精度十进制环境下按最高 13% 保底折算 `F = T ÷ 1.13`。0%–13% 是本次快筛的估算区间。保留原价，不能把 13% 写成已核税率，也不能把此规则套给同行。
+- **1688**批发阶梯价未写明时，默认不含税、不含大货运费，直接按出厂批发基准入池。明确写含税价或大货包邮则注明，能拆分的按证据还原。
+- **阿里国际站（Alibaba.com）、中国制造网（Made-in-China.com）**外币阶梯价未写术语时，默认 EXW 出厂价或 FOB 国内港口价。FOB 在同一裸价上多含国内拖车、报关、港杂费。按查询当日汇率折算后直接比，保留原币、汇率方向、日期、来源与公式。店铺支持某种术语不能证明该商品实际按此术语成交。
+- 以上为本轮默认口径，标注「平台默认」与「页面明示」的区别。明示优先。已知内含成本据实剥离，再折币。金额未拆明时保留可购整品原价，注明已含项及可能偏高，不凭空减税减运，不因税费、运费、港杂或贸易术语未标而降为线索。不要把含国际物流的到岸总价当国内出厂单价。
 
-Sort formal comparable prices ascending. Check that the number of prices equals the number of independent peers. When Python 3 is available, run `python3 scripts/price_median.py 95 80 81 82 83 100 110 120` from the skill folder to show the sorted prices, selected middle value, difference and verdict. Pass the already aligned factory price first and one verified price per independent peer. Repeat for each qualified platform and the pooled set. The script performs arithmetic after evidence review. Use a calculator or show the middle row by hand when Python is unavailable.
+## 第二道核价，按企业代表价隔离疑似引流假价
 
-- Odd sample count: use the middle value.
-- Even sample count: average the two middle values.
-- Use unrounded values for the decision. Show enough decimal places that the displayed rate communicates the same side of each cutoff as the underlying calculation.
+按[独立供应商去重规则](price-leads-and-suppliers.md)排除原厂及其自营店，跨平台合并同一经营主体。每款每档每家只取**最低合格的同材质可比折算单价**。不同主体同价各计一家。自产身份未核实不影响已核整品价。异材质低价替代、显式标为「疑似引流假价」的报价和区间或门槛待核线索均不进入这一步。
 
-Difference rate: `(tax-exclusive factory price - same-quantity comparable median) / comparable median`
+1. 将候选企业代表价升序记作 `p`，共 `n` 家，下标从 0 开始。`n < 5` 时跳过自动识别。`n >= 5` 时在原始序列上计算一次中位价 `raw_median`，偶数取中间两价的算术平均。
+2. 从 `k = min(2, n // 4)` 逐一递减到 1。找到首个同时满足 `p[k-1] < 0.5 * raw_median` 且 `p[k] >= 1.8 * p[k-1]` 的 k，就隔离最前面的 k 家并停止。没有命中则全部保留。
+3. **严格单遍。** 不重算原始中位价继续剥离，不以同一企业的次低报价补位。最多隔离两家。三家及以上相近低价扎堆时保留。恰为原始中位价一半不满足第一式，断层恰为 1.8 倍满足第二式。
+4. 自动隔离的企业及该档所有同材质可比 SKU 转为「疑似引流假价」，其他类别明细保持原样。《待询价名单》《平台价格明细》都为疑似行标浅黄，保留行、标价和链接，「跟我的厂家比」写「疑似引流待核」。归类仅提示复核。隔离报价不参与正式最低价、可比家数、高低分布、双线、定档或压价参考，隔离数另报。
 
-- `<= -15%`: clear advantage;
-- `> -15%` and `<= -5%`: advantage;
-- `> -5%`: no advantage.
+例如，虚构的 8 家代表价为 `[10, 18, 60, 90, 110, 120, 130, 140]`。原始中位价为 100，先查 k = 2。18 小于 50，60 至少是 18 的 1.8 倍，隔离前两家后即停止。若前三家为 10、11、12，其余不变，前两处都没有 1.8 倍断层，三家保留。
 
-Check both the platform medians and the deduplicated combined median. If the platform results disagree or combining them reverses the shared verdict, follow step 6 of the main workflow and retain the individual observations.
+计算器和工作簿脚本均可加 `--keep-outliers`，**只关闭自动识别**。第一道核价、去重和显式指定的「疑似引流假价」照常生效。计算器只接收候选企业代表价，显式疑似报价不传入。
 
-The conclusion concerns public specifications and public price evidence only. It does not prove physical quality or profit.
+## 双线、最低价与差额方向
+
+剩余同材质可比企业的代表价升序记作 `q`，家数为 `m`。使用本轮实查范围内全部干净样本。逐平台和合并结果不一致时复核原币、单位、档位、重复主体。不平均平台中位数，不按聊天点名家数或工作表可见行截断。
+
+设 F 为我方未税出厂单价或上文的保底估算价，P 为单家同行折算价。只要有可比企业，就单列全场最便宜的真同行及其价格 `q[0]`。**用户确认无价摸底**时两种我方价均为空，有同行即报「缺我方未税价，暂不判定」，满 3 家照算双线、排名、代表和压价参考。所有我方差额、幅度、高低分布、档位和有样本时的 `verdict` 留空，`peer_comparisons` 为 `[]`。
+
+| 干净家数 | 结论与计算 |
+|---|---|
+| 0 | `insufficient_samples`，**暂无公开标价可比**。仅适用于完成核查后无有效可比价。注明个别受阻页面，不能推断全网无价。等待接手时不按零样本结案 |
+| 1–2 | 逐家列名和价格，不给双线、市场档次或压价参考。有 F 时才列差额与差率，给 `insufficient_samples`，**样本不足（仅核实 X 家可比同行）** |
+| ≥3 | **同行真底价线** `L = q[(m - 1) // 4]`，从 1 起报第 `(m - 1) // 4 + 1` 家及企业名称，不做插值。**市场中间价** `M = median(q)`，奇数取正中，偶数取中间两价的算术平均。**压价参考 = L** |
+
+| 用途 | 有符号差额 | 幅度或差率 |
+|---|---|---|
+| 名单与明细的「跟我的厂家比」 | P − F | (P − F) ÷ F |
+| 样本不足时，逐家说明我方相对该同行的价格 | F − P | (F − P) ÷ P |
+| 我方相对同行真底价线 | F − L | (F − L) ÷ L |
+| 我方相对市场中间价 | F − M | (F − M) ÷ M |
+| 首页第 10 行，我方相对全场最低价 | F − q[0] | (F − q[0]) ÷ q[0] |
+
+名单按企业代表价，明细按每条 SKU 自身折算价。用未舍入的 P 与 F 标「比我方便宜」「与我方持平」「比我方贵」。三种家数之和应等于能跟我的厂家比较的干净企业数。其他行分别标「异材质替代」「疑似引流待核」「待核实」，不把线索下限拿来比。
+
+首页第 6、8、10 行都是我方减同行基准，红色正数表示我方贵，绿色负数表示我方省。金额和差额显示 2 位小数，普通百分比显示 2 位小数，临界百分比按需多显示几位。计算和回读保留原精度。
+
+例如 F = 90，只有一家同行 P = 100。首页第 10 行显示我方省了 10.00，百分比为 −10.00%。名单和明细显示同行贵了 10.00，百分比约 +11.11%。
+
+## 三档判定与税运窄缝
+
+仅在 F 已知且 m ≥ 3 时，按下列顺序用未舍入值判定。**一档优先**，即使 F = L = M 也判一档。
+
+| 档次与条件 | 机器判定与通常结论 | 特殊条件及完整结论 |
+|---|---|---|
+| 一档，F ≤ L | `top_floor_advantage`，**王牌底价优势** | `basis_unverified` 为真且 `F * 1.13 > L` 时，**王牌底价优势（处于税运窄缝，建议顺手核 1–2 家未税口径）** |
+| 二档，L < F < M | `mid_lower_negotiable`，**中等偏优（可聊可压价）** | `basis_unverified` 为真且 `F * 1.13 > M` 时，**中等偏优（接近中间价税运窄缝，需核 1–2 家未税口径）** |
+| 三档，未命中一档且 F ≥ M | `no_price_advantage`，**无价格优势（略贵或持平）** | `(F - M) / M >= 0.02` 时 `highlight_red=true`，标红 **无价格优势（明显偏贵）** |
+
+**原厂税点是否影响档位**。仅国内含税未写税点且 m ≥ 3 时，用同一组 L、M 对 F 和 T 分别定档。主档位、标红、总价、差额、幅度和分布都以未舍入的 F 为准。若 `F ≤ L < T` 或 `F < M ≤ T` 导致两端档位不同，设 `factory_tax_rate_sensitive=true`，结论和建议都提醒确认原厂税率。两条线重合时仍按一档优先。两端同档说明税点不改变档位。样本不足时不作此保证。
+
+例如 T 为 100，F 约 88.50，L 为 90，M 为 115。13% 端一档，0% 端二档。若 L 为 85，M 为 100，则 13% 端二档，0% 端三档，按 1% 或 3% 仍在二档。仅在 3% 也掉档时才提示整个 1%–3% 区间会掉档。
+
+**同行税运窄缝**单独检查。关键同行的税运口径未核实时，在工作簿输入中设 `basis_unverified=true`，单独使用计算器时加 `--basis-unverified`。只有此标志为真，且 F × 1.13 严格高于当前档对应的线时，才设 `narrow_tax_band=true`。恰好相等不提示，三档不提示。此开关不改写实际报价、两条线、档次或压价参考。显示精度不能让 +1.999% 看成已达 +2%。
+
+在[虚构示例](../examples/synthetic-example.md)中，干净样本 20 家，全场最低为 85，L 取第 5 家的 90，M 取第 10、11 家均值 (110 + 120) ÷ 2 = 115。F = 100，相对 M 便宜 15.00（约 −13.04%），相对 L 贵 10.00（约 +11.11%），相对最低价贵 15.00（约 +17.65%），判二档，压价参考 90。
+
+## 计算器字段与交付
+
+从技能根目录执行，仅需 Python 3 标准库。首个数字为厂家价，随后每家一个同单位正数。国内含税未标税率用 `--factory-tax-inclusive`，对应 Python 的 `factory_tax_inclusive=True`。无价摸底用 `--no-factory-price`，对应 `factory=None`，全部数字均为同行价。两种开关互斥。脚本不判断网页和企业身份，保留不同主体的相同价格。
+
+```sh
+python3 scripts/price_median.py 90 95 100 105
+python3 scripts/price_median.py 90 95 100 105 --basis-unverified
+python3 scripts/price_median.py 90 10 18 60 90 110 120 130 140 --keep-outliers
+python3 scripts/price_median.py --factory-tax-inclusive 100 90 115 120
+python3 scripts/price_median.py --no-factory-price 90 115 120
+```
+
+JSON 的价格、金额及百分数用十进制字符串，百分数已乘 100。无对应数值时为 `null`。
+
+| 字段 | 含义 |
+|---|---|
+| `factory_price_mode` | `untaxed` 未税、`cn_tax_inclusive_estimated_13pct` 国内含税未标税率、`missing` 无报价摸底 |
+| `raw_factory_price`、`effective_factory_price` | 原始输入单价和实际比较单价 F，未税时相同，摸底时均为 `null` |
+| `factory_tax_rate_sensitive` | 原厂含税报价在 0% 与 13% 两端是否跨档。非估算模式和样本不足时均为 `false` |
+| `input_peer_count`、`suspected_bait_count`、`suspected_bait_prices` | 输入候选家数、自动隔离家数及对应代表价。工作簿还要统计显式疑似记录 |
+| `comparable_suppliers`、`sorted_peer_prices` | 干净企业数 m、升序价 q |
+| `min_peer_price`、`max_peer_price` | 最低、最高可比价，1 家也给 |
+| `cheaper_count`、`equal_count`、`dearer_count` | 比我方便宜、与我方持平、比我方贵的干净企业数 |
+| `trusted_floor_index`、`trusted_floor_price` | 从 1 起的排名及同行真底价线 L |
+| `middle_prices`、`median` | 中间一价或两价及市场中间价 M |
+| `floor_difference`、`floor_difference_percent` | 我方相对 L 的有符号差额与百分数 |
+| `difference`、`difference_percent` | 我方相对 M 的有符号差额与百分数 |
+| `negotiation_target_price` | 压价参考 L。`negotiation_target_95pct` 只作兼容辅助字段，不用于议价 |
+| `peer_comparisons` | 仅有 F 且 1–2 家时逐家给 `peer_price`、差额与百分数 |
+| `tier`、`verdict`、`conclusion` | 档次、机器判定与对应中文结论 |
+| `narrow_tax_band`、`highlight_red` | 是否提示税运窄缝、是否达到三档标红线 |
+
+**核查完成后，单品、多品、样本不足或缺价均交付[四页可筛选 Excel](research-record.md)**。聊天与工作簿使用同一组去重、隔离结果。未经用户明确同意，1688 实查 0 页不得出表。
+
+交付的 `.xlsx` 只能由 `scripts/build_price_workbook.py` 直接生成，原样交付。严禁二次脚本改表，不用 Python、XML、openpyxl 等改工作表标题、大白话表头、单元格样式或数值，不注入 Excel 公式（`<f>`）或验证弹窗。只读验收，有误改输入重建。
